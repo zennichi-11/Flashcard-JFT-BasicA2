@@ -133,7 +133,7 @@
             Siklus #1
           </span>
           <span id="progress-badge" class="px-3 py-1.5 rounded-xl bg-pastelBlue-100 text-pastelBlue-600 font-semibold text-xs border border-pastelBlue-200">
-            Hafal: 0 / 613 • Antrean: 613
+            OK: 0 / 613 • Antrean: 613
           </span>
         </div>
       </div>
@@ -219,24 +219,21 @@
       <span>Ketuk kartu atau tekan <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono text-slate-500">Spasi</kbd> untuk melihat cara baca & arti</span>
     </p>
 
-    <!-- 3 Tombol Penilaian & Pengulangan -->
+    <!-- 3 Tombol Penilaian & Pengulangan (Ringkas tanpa subteks) -->
     <div class="w-full grid grid-cols-3 gap-2.5 sm:gap-4">
-      <!-- Tombol AGAIN (Merah) -->
-      <button id="btn-again" type="button" class="group flex flex-col items-center justify-center py-3.5 px-2 sm:py-4 sm:px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-95 border-2 border-rose-200 text-rose-700 shadow-sm transition-all cursor-pointer">
-        <span class="text-sm sm:text-base font-bold tracking-wide">AGAIN</span>
-        <span class="text-[11px] sm:text-xs text-rose-500/90 font-medium mt-0.5">Ulangi +10 soal</span>
+      <!-- Tombol LUPA (Merah - Ulangi +10 soal) -->
+      <button id="btn-lupa" type="button" class="flex items-center justify-center py-4 px-2 sm:py-4 sm:px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-95 border-2 border-rose-200 text-rose-700 shadow-sm transition-all cursor-pointer">
+        <span class="text-sm sm:text-base font-bold tracking-wide">LUPA</span>
       </button>
 
-      <!-- Tombol RAGU (Kuning/Oranye) -->
-      <button id="btn-ragu" type="button" class="group flex flex-col items-center justify-center py-3.5 px-2 sm:py-4 sm:px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-95 border-2 border-amber-200 text-amber-700 shadow-sm transition-all cursor-pointer">
+      <!-- Tombol RAGU (Kuning/Oranye - Ulangi +20 soal) -->
+      <button id="btn-ragu" type="button" class="flex items-center justify-center py-4 px-2 sm:py-4 sm:px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-95 border-2 border-amber-200 text-amber-700 shadow-sm transition-all cursor-pointer">
         <span class="text-sm sm:text-base font-bold tracking-wide">RAGU</span>
-        <span class="text-[11px] sm:text-xs text-amber-600/90 font-medium mt-0.5">Ulangi +5 soal</span>
       </button>
 
-      <!-- Tombol GOOD (Hijau Lembut / Pastel Green) -->
-      <button id="btn-good" type="button" class="group flex flex-col items-center justify-center py-3.5 px-2 sm:py-4 sm:px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 border-2 border-emerald-200 text-emerald-700 shadow-sm transition-all cursor-pointer">
-        <span class="text-sm sm:text-base font-bold tracking-wide">GOOD</span>
-        <span class="text-[11px] sm:text-xs text-emerald-600/90 font-medium mt-0.5">Hafal (Siklus ini)</span>
+      <!-- Tombol OK (Hijau Lembut - Ulangi +50 soal) -->
+      <button id="btn-ok" type="button" class="flex items-center justify-center py-4 px-2 sm:py-4 sm:px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 border-2 border-emerald-200 text-emerald-700 shadow-sm transition-all cursor-pointer">
+        <span class="text-sm sm:text-base font-bold tracking-wide">OK</span>
       </button>
     </div>
 
@@ -245,16 +242,17 @@
   <!-- Footer Minimalis -->
   <footer class="w-full max-w-3xl mx-auto px-4 py-3 text-center text-[11px] text-slate-400">
     Pintasan Keyboard: <span class="font-medium text-slate-500">Spasi</span> (Balik Kartu) •
-    <span class="font-medium text-rose-500">1</span> (Again) •
+    <span class="font-medium text-rose-500">1</span> (Lupa) •
     <span class="font-medium text-amber-600">2</span> (Ragu) •
-    <span class="font-medium text-emerald-600">3</span> (Good)
+    <span class="font-medium text-emerald-600">3</span> (OK)
   </footer>
 
   <script>
     /**
      * DATASET LENGKAP 613 KOSAKATA & KANJI JFT-BASIC A2
      * Sumber: KANJI_JFT_BASIC_DAN_KOTOBA_GABUNGAN.pdf (No. 1 - 613)
-     * Catatan: Minor OCR seperti 一, 二, 三, 七, 十, 口 telah diperbaiki ke karakter Kanji standar.
+     * Catatan: Minor OCR seperti 一, 二, 三, 七, 十, 口 telah diperbaiki ke karakter Kanji standar,
+     * serta entri #600 diperbarui menjadi 勧めます (すすめます / Rekomendasi).
      */
     const ALL_FLASHCARDS = [
       // Halaman 1 (No. 1 - 28 & 248 - 275)
@@ -926,8 +924,9 @@
     // State Aplikasi
     const state = {
       activeDeck: [],     // Sub-daftar kartu berdasarkan filter bab/rentang aktif
-      queue: [],          // Antrean kartu yang belum di-'GOOD' pada siklus berjalan
-      masteredCount: 0,   // Jumlah kartu yang sudah di-'GOOD' pada siklus berjalan
+      queue: [],          // Antrean kartu aktif dalam siklus tanpa akhir
+      okSet: new Set(),   // Menyimpan kartu unik yang sudah ditandai 'OK' pada siklus berjalan
+      answeredCount: 0,   // Total kartu dijawab pada siklus berjalan
       cycleNumber: 1,     // Nomor siklus berjalan (1, 2, 3, ...)
       isFlipped: false,   // Status posisi kartu (false = depan/Kanji, true = belakang/arti)
       isShuffled: false,  // Apakah antrean diacak saat memulai siklus
@@ -950,9 +949,9 @@
     const elShuffleBtn = document.getElementById("shuffle-toggle-btn");
     const elShuffleLabel = document.getElementById("shuffle-label");
     const elResetBtn = document.getElementById("reset-cycle-btn");
-    const elBtnAgain = document.getElementById("btn-again");
+    const elBtnLupa = document.getElementById("btn-lupa");
     const elBtnRagu = document.getElementById("btn-ragu");
-    const elBtnGood = document.getElementById("btn-good");
+    const elBtnOk = document.getElementById("btn-ok");
     const elToast = document.getElementById("toast");
     const elToastIcon = document.getElementById("toast-icon");
     const elToastMsg = document.getElementById("toast-msg");
@@ -1007,12 +1006,11 @@
      */
     function updateStatsUI() {
       const total = state.activeDeck.length;
-      const remaining = state.queue.length;
-      const mastered = state.masteredCount;
-      const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const okCount = state.okSet.size;
+      const percent = total > 0 ? Math.round((okCount / total) * 100) : 0;
 
       elCycleBadge.textContent = `Siklus #${state.cycleNumber}`;
-      elProgressBadge.textContent = `Hafal: ${mastered} / ${total} • Antrean: ${remaining}`;
+      elProgressBadge.textContent = `OK: ${okCount} / ${total} • Dijawab: ${state.answeredCount}`;
       elProgressBar.style.width = `${percent}%`;
     }
 
@@ -1042,15 +1040,16 @@
     }
 
     /**
-     * Memulai siklus baru dari activeDeck (baik siklus pertama, reset, maupun setelah seluruh kartu selesai)
+     * Memulai atau mereset antrean dari activeDeck
      */
     function startNewCycle(incrementCycle = false) {
       if (incrementCycle) {
         state.cycleNumber += 1;
-        showToast(`Selamat! Semua kartu hafal. Memulai Siklus #${state.cycleNumber}!`, "🎉");
+        showToast(`Semua kartu dalam rentang sudah OK! Memulai Siklus #${state.cycleNumber}.`, "🎉");
       }
 
-      state.masteredCount = 0;
+      state.okSet.clear();
+      state.answeredCount = 0;
       state.queue = state.isShuffled ? shuffleArray(state.activeDeck) : [...state.activeDeck];
       renderCurrentCard();
     }
@@ -1102,31 +1101,41 @@
     }
 
     /**
-     * Memproses jawaban pengguna: 'GOOD', 'RAGU', atau 'AGAIN'
+     * Memproses jawaban pengguna dengan interval pengulangan berjarak:
+     * - 'LUPA': tampilkan kembali setelah 10 soal berikutnya
+     * - 'RAGU': tampilkan kembali setelah 20 soal berikutnya
+     * - 'OK':   tampilkan kembali setelah 50 soal berikutnya
      */
     function handleGrade(grade) {
       if (state.queue.length === 0) return;
 
       // Ambil kartu terdepan dari antrean
       const currentCard = state.queue.shift();
+      state.answeredCount += 1;
 
-      if (grade === "GOOD") {
-        // Dikeluarkan dari antrean aktif siklus berjalan
-        state.masteredCount += 1;
-
-        // Jika semua kartu dalam siklus sudah di-GOOD, mulai siklus baru secara otomatis (unlimited)
-        if (state.queue.length === 0) {
-          startNewCycle(true);
-          return;
-        }
-      } else if (grade === "RAGU") {
-        // Masukkan kembali setelah 5 soal berikutnya (atau di akhir antrean jika sisa < 5)
-        const insertIndex = Math.min(5, state.queue.length);
-        state.queue.splice(insertIndex, 0, currentCard);
-      } else if (grade === "AGAIN") {
+      if (grade === "LUPA") {
+        // Jika sempat ditandai OK sebelumnya namun lupa, keluarkan dari daftar OK siklus ini
+        state.okSet.delete(currentCard);
         // Masukkan kembali setelah 10 soal berikutnya (atau di akhir antrean jika sisa < 10)
-        const insertIndex = Math.min(10, state.queue.length);
+        const insertIndex = Math.min(state.queue.length, 10);
         state.queue.splice(insertIndex, 0, currentCard);
+      } else if (grade === "RAGU") {
+        state.okSet.delete(currentCard);
+        // Masukkan kembali setelah 20 soal berikutnya (atau di akhir antrean jika sisa < 20)
+        const insertIndex = Math.min(state.queue.length, 20);
+        state.queue.splice(insertIndex, 0, currentCard);
+      } else if (grade === "OK") {
+        state.okSet.add(currentCard);
+        // Masukkan kembali setelah 50 soal berikutnya (atau di akhir antrean jika sisa < 50)
+        const insertIndex = Math.min(state.queue.length, 50);
+        state.queue.splice(insertIndex, 0, currentCard);
+
+        // Jika seluruh kartu dalam rentang aktif telah ditandai OK minimal sekali, naikkan nomor siklus
+        if (state.okSet.size >= state.activeDeck.length) {
+          state.cycleNumber += 1;
+          state.okSet.clear();
+          showToast(`Seluruh kartu dalam daftar sudah OK! Lanjut ke Siklus #${state.cycleNumber}.`, "🎉");
+        }
       }
 
       renderCurrentCard();
@@ -1141,10 +1150,10 @@
       }
     });
 
-    // Event Listeners: Tombol Penilaian
-    elBtnAgain.addEventListener("click", () => handleGrade("AGAIN"));
+    // Event Listeners: Tombol Penilaian (LUPA = +10, RAGU = +20, OK = +50)
+    elBtnLupa.addEventListener("click", () => handleGrade("LUPA"));
     elBtnRagu.addEventListener("click", () => handleGrade("RAGU"));
-    elBtnGood.addEventListener("click", () => handleGrade("GOOD"));
+    elBtnOk.addEventListener("click", () => handleGrade("OK"));
 
     // Event Listeners: Filter Preset & Kustom
     elPresetSelect.addEventListener("change", (e) => {
@@ -1191,7 +1200,7 @@
       showToast("Siklus diulang dari awal.", "🔄");
     });
 
-    // Pintasan Keyboard Global (Spasi = Flip, 1 = Again, 2 = Ragu, 3 = Good)
+    // Pintasan Keyboard Global (Spasi = Flip, 1 = Lupa, 2 = Ragu, 3 = OK)
     document.addEventListener("keydown", (e) => {
       // Hindari konflik saat mengetik angka di input rentang kustom
       if (document.activeElement && document.activeElement.tagName === "INPUT") return;
@@ -1202,11 +1211,11 @@
           toggleFlipCard();
         }
       } else if (e.key === "1") {
-        handleGrade("AGAIN");
+        handleGrade("LUPA");
       } else if (e.key === "2") {
         handleGrade("RAGU");
       } else if (e.key === "3") {
-        handleGrade("GOOD");
+        handleGrade("OK");
       }
     });
 
